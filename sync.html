@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Редактор таймингов (мс) — Эндшпиль · Моя Мама</title>
+  <script src="tracks.js?v=3"></script>
+  <style>
+    :root {
+      --bg: #0c1020;
+      --panel: #151b32;
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #ff4d79;
+      --accent-2: #38bdf8;
+      --green: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      padding: 20px;
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 20px; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .sticky-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      background: rgba(21, 27, 50, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    }
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent-2);
+      min-width: 155px;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: #1f2747;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s;
+    }
+    button:hover { background: #2b3661; }
+    button:active { transform: scale(0.97); }
+    button.primary { background: var(--accent); border-color: transparent; color: #fff; }
+    button.primary:hover { background: #ff3366; }
+    button.success { background: #059669; border-color: transparent; color: #fff; }
+    button.success:hover { background: #10b981; }
+    button.mini { padding: 4px 8px; font-size: 12px; border-radius: 7px; }
+    .seek-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .preview-line {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.28);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .preview-current { font-size: 18px; font-weight: 800; color: #fff; }
+    .preview-next { font-size: 13px; color: var(--muted); }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 36px 115px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .row.active {
+      border-color: var(--accent);
+      background: rgba(255, 77, 121, 0.13);
+    }
+    .row.selected {
+      box-shadow: inset 3px 0 0 var(--accent-2);
+    }
+    .idx { color: var(--muted); font-size: 12px; font-weight: 700; text-align: center; }
+    .time-input {
+      width: 110px;
+      background: #0c1020;
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .lyric-text { font-size: 15px; font-weight: 700; }
+    .lyric-meta { font-size: 11px; color: var(--muted); }
+    .row-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .export-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .export-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    textarea {
+      width: 100%;
+      height: 180px;
+      background: #090d1a;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    @media (max-width: 720px) {
+      .row { grid-template-columns: 28px 100px 1fr; }
+      .row-actions { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Редактор таймингов по миллисекундам · Эндшпиль — Моя Мама</h1>
+  <p class="sub">
+    Включи трек, выбери стартовую строку и нажимай <b>Enter</b> (или кнопку <b>«Зафиксировать сейчас»</b>) ровно в момент начала каждой фразы.
+    Кнопки <b>-50 / +50 мс</b> подгоняют строку вручную, а <b>▶ -1.5с</b> сразу проверяет попадание.
+  </p>
+
+  <audio id="audio" preload="auto"></audio>
+
+  <div class="sticky-bar">
+    <div class="top-controls">
+      <div class="clock" id="clock">0:00.000</div>
+      <button id="play-btn" class="primary">▶ Старт / Пауза (Space)</button>
+      <button id="tap-btn" class="success">🎯 Зафиксировать сейчас (Enter)</button>
+      <button id="back5-btn">⏪ -5с</button>
+      <button id="fwd5-btn">⏩ +5с</button>
+      <button id="speed-btn">Скорость: 1.0x</button>
+      <a href="index.html" style="margin-left:auto;color:#38bdf8;font-size:13px;font-weight:700;text-decoration:none;">← Открыть плеер</a>
+    </div>
+    <div class="seek-row">
+      <span id="cur-sec" style="font-size:12px;color:#94a3b8;min-width:56px;">0.000s</span>
+      <input type="range" id="seek" min="0" max="164.21" step="0.01" value="0">
+      <span id="dur-sec" style="font-size:12px;color:#94a3b8;">164.21s</span>
+    </div>
+    <div class="preview-line">
+      <div>
+        <div style="font-size:11px;color:#94a3b8;">СЕЙЧАС ИГРАЕТ:</div>
+        <div class="preview-current" id="now-text">—</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px;color:#94a3b8;">СЛЕДУЮЩАЯ ДЛЯ ЗАПИСИ (Enter):</div>
+        <div class="preview-next" id="tap-target-text">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="list" id="rows"></div>
+
+  <div class="export-box">
+    <div class="export-actions">
+      <button id="copy-js-btn" class="primary">📋 Скопировать готовый tracks.js</button>
+      <button id="download-js-btn" class="success">⬇️ Скачать tracks.js</button>
+      <button id="copy-lrc-btn">📋 Скопировать как .LRC (мс)</button>
+      <span id="status-msg" style="font-size:13px;color:#34d399;align-self:center;"></span>
+    </div>
+    <textarea id="export-out" readonly></textarea>
+  </div>
+
+  <script>
+    const track = JSON.parse(JSON.stringify((window.TRACKS_CONFIG || [])[0]));
+    const audio = document.getElementById("audio");
+    const clockEl = document.getElementById("clock");
+    const curSecEl = document.getElementById("cur-sec");
+    const seekEl = document.getElementById("seek");
+    const playBtn = document.getElementById("play-btn");
+    const tapBtn = document.getElementById("tap-btn");
+    const speedBtn = document.getElementById("speed-btn");
+    const nowTextEl = document.getElementById("now-text");
+    const tapTargetTextEl = document.getElementById("tap-target-text");
+    const rowsEl = document.getElementById("rows");
+    const exportOut = document.getElementById("export-out");
+    const statusMsg = document.getElementById("status-msg");
+
+    audio.src = encodeURI(track.audio);
+
+    let tapCursor = 1; // первая строка после интро
+    const speeds = [1.0, 0.85, 0.75, 1.25];
+    let speedIdx = 0;
+
+    function fmtMs(sec) {
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(3).padStart(6, "0");
+      return `${m}:${s}`;
+    }
+
+    function fmtLrc(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = (sec % 60).toFixed(2).padStart(5, "0");
+      return `[${m}:${s}]`;
+    }
+
+    function recomputeEnds() {
+      for (let i = 0; i < track.lyrics.length; i++) {
+        if (i < track.lyrics.length - 1) {
+          track.lyrics[i].end = Number(track.lyrics[i + 1].start.toFixed(3));
+        } else {
+          track.lyrics[i].end = track.duration;
+        }
+      }
+      renderExport();
+    }
+
+    function renderExport() {
+      const out = `/**\n * ТРЕКИ И СЦЕНАРИИ — ЭНДШПИЛЬ · МОЯ МАМА\n */\n\nconst TRACKS_CONFIG = ${JSON.stringify([track], null, 2)};\n\nif (typeof window !== "undefined") {\n  window.TRACKS_CONFIG = TRACKS_CONFIG;\n}\n`;
+      exportOut.value = out;
+    }
+
+    function renderRows() {
+      rowsEl.innerHTML = "";
+      track.lyrics.forEach((line, i) => {
+        const row = document.createElement("div");
+        row.className = "row" + (i === tapCursor ? " selected" : "");
+        row.dataset.idx = i;
+
+        const idxEl = document.createElement("div");
+        idxEl.className = "idx";
+        idxEl.textContent = i + 1;
+
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.step = "0.01";
+        inp.className = "time-input";
+        inp.value = line.start.toFixed(3);
+        inp.addEventListener("change", () => {
+          const val = Math.max(0, Math.min(track.duration - 0.05, parseFloat(inp.value) || 0));
+          line.start = Number(val.toFixed(3));
+          inp.value = line.start.toFixed(3);
+          recomputeEnds();
+        });
+
+        const txtWrap = document.createElement("div");
+        txtWrap.style.cursor = "pointer";
+        txtWrap.innerHTML = `<div class="lyric-text">${line.text}</div><div class="lyric-meta">${fmtMs(line.start)} → ${fmtMs(line.end)} · ${line.widget}</div>`;
+        txtWrap.addEventListener("click", () => {
+          tapCursor = i;
+          updateTapTarget();
+          renderRows();
+        });
+
+        const acts = document.createElement("div");
+        acts.className = "row-actions";
+        const btns = [
+          ["▶ -1.5с", () => { audio.currentTime = Math.max(0, line.start - 1.5); audio.play(); }],
+          ["-100мс", () => shiftLine(i, -0.1)],
+          ["-50мс", () => shiftLine(i, -0.05)],
+          ["+50мс", () => shiftLine(i, 0.05)],
+          ["+100мс", () => shiftLine(i, 0.1)],
+          ["🎯 Сюда", () => setLineNow(i)]
+        ];
+        btns.forEach(([label, fn]) => {
+          const b = document.createElement("button");
+          b.className = "mini";
+          b.textContent = label;
+          b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+          acts.appendChild(b);
+        });
+
+        row.append(idxEl, inp, txtWrap, acts);
+        rowsEl.appendChild(row);
+      });
+      updateTapTarget();
+      recomputeEnds();
+    }
+
+    function shiftLine(i, delta) {
+      track.lyrics[i].start = Number(Math.max(0, track.lyrics[i].start + delta).toFixed(3));
+      renderRows();
+    }
+
+    function setLineNow(i) {
+      track.lyrics[i].start = Number(audio.currentTime.toFixed(3));
+      tapCursor = Math.min(track.lyrics.length - 1, i + 1);
+      renderRows();
+    }
+
+    function updateTapTarget() {
+      const l = track.lyrics[tapCursor];
+      tapTargetTextEl.textContent = l ? `#${tapCursor + 1}: «${l.text}» (${fmtMs(l.start)})` : "Готово";
+    }
+
+    function tick() {
+      const t = audio.currentTime || 0;
+      clockEl.textContent = fmtMs(t);
+      curSecEl.textContent = `${t.toFixed(3)}s`;
+      if (!seekEl.matches(":active")) seekEl.value = t;
+
+      let activeIdx = 0;
+      for (let i = 0; i < track.lyrics.length; i++) {
+        if (t >= track.lyrics[i].start) activeIdx = i;
+        else break;
+      }
+      nowTextEl.textContent = track.lyrics[activeIdx]?.text || "—";
+
+      rowsEl.querySelectorAll(".row").forEach((r, i) => {
+        r.classList.toggle("active", i === activeIdx);
+      });
+      requestAnimationFrame(tick);
+    }
+
+    playBtn.addEventListener("click", () => audio.paused ? audio.play() : audio.pause());
+    tapBtn.addEventListener("click", () => setLineNow(tapCursor));
+    document.getElementById("back5-btn").addEventListener("click", () => { audio.currentTime = Math.max(0, audio.currentTime - 5); });
+    document.getElementById("fwd5-btn").addEventListener("click", () => { audio.currentTime = Math.min(track.duration, audio.currentTime + 5); });
+    speedBtn.addEventListener("click", () => {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      audio.playbackRate = speeds[speedIdx];
+      speedBtn.textContent = `Скорость: ${speeds[speedIdx]}x`;
+    });
+    seekEl.addEventListener("input", () => { audio.currentTime = parseFloat(seekEl.value); });
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        audio.paused ? audio.play() : audio.pause();
+      } else if (e.code === "Enter" || e.code === "ArrowDown") {
+        e.preventDefault();
+        setLineNow(tapCursor);
+      } else if (e.code === "ArrowLeft") {
+        audio.currentTime = Math.max(0, audio.currentTime - 3);
+      } else if (e.code === "ArrowRight") {
+        audio.currentTime = Math.min(track.duration, audio.currentTime + 3);
+      }
+    });
+
+    document.getElementById("copy-js-btn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(exportOut.value);
+      statusMsg.textContent = "tracks.js скопирован в буфер!";
+    });
+
+    document.getElementById("download-js-btn").addEventListener("click", () => {
+      const blob = new Blob([exportOut.value], { type: "application/javascript" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "tracks.js";
+      a.click();
+      statusMsg.textContent = "tracks.js скачан!";
+    });
+
+    document.getElementById("copy-lrc-btn").addEventListener("click", async () => {
+      const lrc = track.lyrics.map(l => `${fmtLrc(l.start)} ${l.text}`).join("\n");
+      await navigator.clipboard.writeText(lrc);
+      statusMsg.textContent = "LRC скопирован в буфер!";
+    });
+
+    renderRows();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
