@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d19">
+  <title>ЭНДШПИЛЬ · Моя Мама</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="tracks.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- Аудио-плеер -->
+  <audio id="audio-player" preload="auto"></audio>
+
+  <div id="app-viewport">
+    <div id="player-container" class="theme-night">
+
+      <!-- Фоновые частицы / тёплое мерцание -->
+      <canvas id="scene-canvas"></canvas>
+
+      <!-- Всплывающие iOS Push-уведомления -->
+      <div id="notifications-container"></div>
+
+      <!-- Всплывающие сердечки при тапе -->
+      <div id="floating-hearts-container"></div>
+
+      <!-- ВЕРХНЯЯ СТРОКА ТРЕКА -->
+      <header class="track-header-bar">
+        <div class="header-left">
+          <span class="track-dots">••••</span>
+          <span class="track-title-label">ЭНДШПИЛЬ · Моя Мама</span>
+        </div>
+        <button id="fullscreen-btn" class="fullscreen-toggle-btn" title="На весь экран (F)">
+          <svg class="fs-icon-enter" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+          <svg class="fs-icon-exit" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M4 14h6m0 0v6m0-6-7 7m17-11h-6m0 0V4m0 6 7-7m-7 17v-6m0 0h6m-6 0 7 7M10 4v6m0 0H4m6 0L3 3"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- КРУПНЫЙ ТЕКСТ СТРОКИ -->
+      <div class="lyric-hero-area">
+        <h1 id="lyric-title" class="lyric-hero-title">Моя Мама</h1>
+      </div>
+
+      <!-- ЦЕНТРАЛЬНАЯ ОБЛАСТЬ: ИНТЕРАКТИВНЫЕ ВИДЖЕТЫ-КАРТОЧКИ -->
+      <div id="widget-stage">
+
+        <!-- 1. ВСТУПЛЕНИЕ (0:00 - 0:19) -->
+        <div class="concept-card widget-intro active" id="w-intro">
+          <div class="card-header">
+            <span class="label-dark">ДЛЯ САМОЙ РОДНОЙ</span>
+            <span class="label-dark" id="play-status-badge">▶ НАЖМИ НА ЭКРАН</span>
+          </div>
+          <div class="intro-card-illus">
+            <div class="spinning-vinyl-disc" id="vinyl-disc">
+              <div class="vinyl-core"></div>
+            </div>
+            <div class="sound-ripples">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="card-footer-simple">
+            <span>Эндшпиль</span>
+            <span class="badge-tag">Моя Мама 🤍</span>
+          </div>
+        </div>
+
+        <!-- 2. ПЕРВОЕ ЗНАКОМСТВО («Ты была первой, кто меня узнала») -->
+        <div class="concept-card widget-first-light" id="w-first-light">
+          <div class="sticker-floating-left">🤍</div>
+          <div class="card-header">
+            <span class="label-rose">ПЕРВЫЙ ВЗГЛЯД</span>
+            <span class="label-rose">ДЕНЬ 1</span>
+          </div>
+          <div class="first-light-illus">
+            <div class="pulse-ring pr1"></div>
+            <div class="pulse-ring pr2"></div>
+            <div class="baby-heart-core">💓</div>
+            <div class="ecg-line">
+              <svg viewBox="0 0 220 40" preserveAspectRatio="none">
+                <polyline points="0,20 45,20 60,20 72,6 84,35 96,12 106,24 118,20 220,20" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="card-footer-simple">
+            <span>Самая первая встреча</span>
+            <span class="badge-tag">Биение сердца</span>
+          </div>
+        </div>
+
+        <!-- 3. МОЛИТВА МАМЫ («Твоя молитва меня ведёт» / «Дала жизнь, дала веру») -->
+        <div class="concept-card widget-prayer" id="w-prayer">
+          <div class="card-header">
+            <span class="label-amber">ОБЕРЕГ · 24/7</span>
+            <span class="label-amber">ВЕРА</span>
+          </div>
+          <div class="prayer-card-illus">
+            <div class="light-beam"></div>
+            <div class="prayer-candle">
+              <div class="candle-flame"></div>
+              <div class="candle-body"></div>
+            </div>
+            <div class="prayer-stars">
+              <span>✦</span><span>✧</span><span>✦</span>
+            </div>
+          </div>
+          <div class="card-footer-simple">
+            <span>Твоя молитва ведёт</span>
+            <span class="badge-tag">Под защитой 🕊️</span>
+          </div>
+        </div>
+
+        <!-- 4. ЛЮБОВЬ МАМЫ («Я растворяюсь в любви твоей, мама» / «Любовь несёт») -->
+        <div class="concept-card widget-love" id="w-love">
+          <div class="sticker-fire">🤍</div>
+          <div class="sticker-eyes">🥹</div>
+          <div class="card-header">
+            <span class="label-gray-bold">ЛЮБОВЬ МАМЫ</span>
+            <span class="heart-counter-red" id="heart-counter">100 ♥</span>
+          </div>
+          <div class="heart-3d-center">
+            <div class="heart-gem">
+              <div class="gem-ring"></div>
+              <div class="gem-sparkle">✨</div>
+            </div>
+          </div>
+          <div class="love-tabs-row">
+            <div class="love-pill active">
+              <span>нежность</span>
+              <span class="pill-dot">●</span>
+            </div>
+            <div class="love-pill">
+              <span>тепло</span>
+              <span class="pill-dots-anim">•••</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. ГОДЫ И ГОРЫ («Обернись, посмотри, как мы жили» / «Ты сворачивала горы ради нас») -->
+        <div class="concept-card widget-memories" id="w-memories">
+          <div class="card-header">
+            <span class="label-orange">СКВОЗЬ ГОДЫ</span>
+            <span class="label-orange">РАДИ НАС</span>
+          </div>
+          <div class="memories-card-illus">
+            <div class="sun-behind-peaks"></div>
+            <div class="peak-back"></div>
+            <div class="peak-front"></div>
+            <div class="peak-snow"></div>
+          </div>
+          <div class="card-footer-simple">
+            <span>Сворачивала горы</span>
+            <span class="badge-tag">Сила матери</span>
+          </div>
+        </div>
+
+        <!-- 6. НЕЗАМЕНИМЫЙ ЧЕЛОВЕК («Самый сильный, незаменимый человек») -->
+        <div class="concept-card widget-shield" id="w-shield">
+          <div class="pin-sticker">🤍</div>
+          <div class="approved-stamp">НАВСЕГДА</div>
+          <div class="card-header">
+            <div class="app-tag-wrapper">
+              <span class="gold-icon">👑</span>
+              <span class="app-tag-title">СТАТУС · В СЕРДЦЕ</span>
+            </div>
+            <span class="battery-tag">♾️</span>
+          </div>
+          <div class="input-box-reason">
+            <div class="input-label-gray">человек номер один</div>
+            <div class="input-value-purple">
+              <span id="typing-text">моя мама</span><span class="blinking-cursor">|</span>
+            </div>
+          </div>
+          <div class="switch-row">
+            <span class="switch-label">Всегда рядом в душе</span>
+            <div class="ios-toggle active">
+              <div class="ios-toggle-knob"></div>
+            </div>
+          </div>
+          <div class="card-footer-sub">незаменимый человек</div>
+        </div>
+
+        <!-- 7. ДО НЕБА («Я люблю от земли и до неба» / «Ты мой ангел») -->
+        <div class="concept-card widget-angel" id="w-angel">
+          <div class="card-header">
+            <span class="label-blue">ОТ ЗЕМЛИ ДО НЕБА</span>
+            <span class="label-blue">АНГЕЛ</span>
+          </div>
+          <div class="angel-card-illus">
+            <div class="halo-glow"></div>
+            <div class="dove-float">🕊️</div>
+            <div class="angel-cloud ac1">☁️</div>
+            <div class="angel-cloud ac2">☁️</div>
+          </div>
+          <div class="card-footer-simple">
+            <span>Мой путь и победы</span>
+            <span class="badge-tag">О тебе 🤍</span>
+          </div>
+        </div>
+
+        <!-- 8. УЛЫБНИСЬ («Улыбнись, моя мама» / «Свет мой — моя мама») -->
+        <div class="concept-card widget-smile" id="w-smile">
+          <div class="card-header">
+            <span class="label-orange">СВЕТ МОЙ</span>
+            <span class="time-orange" id="sunrise-temp">☀ 100%</span>
+          </div>
+          <div class="smile-card-illus">
+            <div class="warm-sun-core">
+              <div class="warm-sun-rays"></div>
+              <span class="sun-face">🌞</span>
+            </div>
+          </div>
+          <div class="card-footer-sunrise">
+            <span class="label-sand">Твоя улыбка</span>
+            <div class="orange-progress-pill">
+              <div class="orange-progress-fill"></div>
+            </div>
+            <span class="temp-val">тепло</span>
+          </div>
+        </div>
+
+        <!-- 9. НОЧЬ ПРОЙДЁТ («Ночь пройдёт, моя мама» / «Приду к тебе») -->
+        <div class="concept-card widget-night-pass" id="w-night-pass">
+          <div class="card-header">
+            <span class="label-indigo">РАССВЕТ БЛИЗКО</span>
+            <span class="label-indigo">ПРИДУ К ТЕБЕ</span>
+          </div>
+          <div class="night-pass-illus">
+            <div class="moon-fading">🌙</div>
+            <div class="dawn-horizon"></div>
+            <div class="dawn-glow-arc"></div>
+          </div>
+          <div class="card-footer-simple">
+            <span>Ночь обязательно пройдёт</span>
+            <span class="badge-tag">Скоро рядом</span>
+          </div>
+        </div>
+
+        <!-- 10. МОЙ ДОМ («Мой дом, мама, там мама, где мама, ты») -->
+        <div class="concept-card widget-home" id="w-home">
+          <div class="card-header">
+            <span class="label-teal">ЛОКАЦИЯ: ДОМ</span>
+            <span class="label-teal">РЯДОМ</span>
+          </div>
+          <div class="home-card-illus">
+            <div class="radar-circle rc1"></div>
+            <div class="radar-circle rc2"></div>
+            <div class="radar-circle rc3"></div>
+            <div class="home-pin-badge">🏠</div>
+          </div>
+          <div class="card-footer-simple">
+            <span>Там, где ждёт мама</span>
+            <span class="badge-tag">Точка притяжения</span>
+          </div>
+        </div>
+
+        <!-- 11. АУТРО: БАБУЛЯ / ГОЛОСОВОЕ («Бабуля, ты самая лучшая в мире...») -->
+        <div class="concept-card widget-grandma" id="w-grandma">
+          <div class="sticker-moon">🌙</div>
+          <div class="card-header">
+            <span class="label-purple">🎙️ ГОЛОСОВОЕ · РОДНЫМ</span>
+            <span class="label-purple" id="multiplier-badge">×100 ♥</span>
+          </div>
+          <div class="grandma-voice-illus">
+            <div class="voice-play-dot">▶</div>
+            <div class="voice-waveform">
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span>
+            </div>
+            <span class="voice-dur">0:21</span>
+          </div>
+          <div class="card-footer-simple">
+            <span>До луны и обратно</span>
+            <span class="badge-tag">Спасибо Богу 🙏</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- НИЖНИЙ ПЛЕЕР -->
+      <footer id="player-dock">
+        <div class="ios-player-track" id="timeline-wrapper">
+          <div class="ios-track-bar">
+            <div id="timeline-fill" class="ios-track-fill"></div>
+          </div>
+          <div id="timeline-thumb" class="ios-track-thumb"></div>
+        </div>
+
+        <div class="ios-time-row">
+          <span id="time-current">0:00</span>
+          <span id="time-remaining">-2:44</span>
+        </div>
+
+        <button id="play-pause-btn" class="hidden-play-btn" aria-label="Play/Pause">▶</button>
+      </footer>
+
+    </div>
+  </div>
+
+</body>
+</html>
