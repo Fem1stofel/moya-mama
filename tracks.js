@@ -150,13 +150,13 @@ const TRACKS_CONFIG = [
       },
       {
         start: 55.1,
-        end: 59.15,
+        end: 58.15,
         text: "О тебе лишь мой путь и победы",
         widget: "angel",
         theme: "theme-sky"
       },
       {
-        start: 59.15,
+        start: 58.15,
         end: 60.65,
         text: "Дала жизнь, дала веру",
         widget: "prayer",
@@ -166,20 +166,20 @@ const TRACKS_CONFIG = [
       // [Припев 1]
       {
         start: 60.65,
-        end: 62.45,
+        end: 62.4,
         text: "Улыбнись, моя мама",
         widget: "smile",
         theme: "theme-dawn"
       },
       {
-        start: 62.45,
-        end: 63.65,
+        start: 62.4,
+        end: 63.6,
         text: "Свет мой — моя мама",
         widget: "smile",
         theme: "theme-dawn"
       },
       {
-        start: 63.65,
+        start: 63.6,
         end: 65.65,
         text: "Ночь пройдёт, моя мама (Приду к тебе)",
         widget: "night_pass",
@@ -208,27 +208,27 @@ const TRACKS_CONFIG = [
       },
       {
         start: 68.75,
-        end: 70.75,
+        end: 70.7,
         text: "Ночь пройдёт, моя мама... Моя",
         widget: "night_pass",
         theme: "theme-night"
       },
       {
-        start: 70.75,
-        end: 72.55,
+        start: 70.7,
+        end: 72.5,
         text: "Улыбнись, моя мама",
         widget: "smile",
         theme: "theme-dawn"
       },
       {
-        start: 72.55,
-        end: 73.75,
+        start: 72.5,
+        end: 73.7,
         text: "Свет мой — моя мама",
         widget: "smile",
         theme: "theme-dawn"
       },
       {
-        start: 73.75,
+        start: 73.7,
         end: 75.75,
         text: "Ночь пройдёт, моя мама (Приду к тебе)",
         widget: "night_pass",
@@ -389,57 +389,85 @@ const TRACKS_CONFIG = [
       // [Финальный припев]
       {
         start: 121.25,
-        end: 124.15,
+        end: 122.9,
         text: "Улыбнись, моя мама",
         widget: "smile",
         theme: "theme-dawn"
       },
       {
-        start: 124.15,
-        end: 126.6,
+        start: 122.9,
+        end: 124.2,
         text: "Свет мой — моя мама",
         widget: "smile",
         theme: "theme-dawn"
       },
       {
-        start: 126.6,
-        end: 129.75,
-        text: "Ночь пройдёт, моя мама",
+        start: 124.2,
+        end: 126.55,
+        text: "Ночь пройдёт, моя мама (Приду к тебе)",
         widget: "night_pass",
         theme: "theme-night"
       },
       {
-        start: 129.75,
-        end: 131.35,
-        text: "Приду к тебе",
-        widget: "angel",
-        theme: "theme-sky"
-      },
-      {
-        start: 131.35,
-        end: 134.15,
+        start: 126.55,
+        end: 128.2,
         text: "Знаю как, моя мама",
         widget: "prayer",
         theme: "theme-prayer"
       },
       {
-        start: 134.15,
-        end: 136.7,
+        start: 128.2,
+        end: 129.75,
         text: "Любовь несёт, моя мама",
         widget: "love_ocean",
         theme: "theme-rose"
       },
       {
-        start: 136.7,
-        end: 139.75,
+        start: 129.75,
+        end: 131.35,
         text: "Ночь пройдёт, моя мама",
         widget: "night_pass",
         theme: "theme-night"
       },
       {
-        start: 139.75,
+        start: 131.35,
+        end: 133.05,
+        text: "Улыбнись, моя мама",
+        widget: "smile",
+        theme: "theme-dawn"
+      },
+      {
+        start: 133.05,
+        end: 134.2,
+        text: "Свет мой — моя мама",
+        widget: "smile",
+        theme: "theme-dawn"
+      },
+      {
+        start: 134.2,
+        end: 136.65,
+        text: "Ночь пройдёт, моя мама (Приду к тебе)",
+        widget: "night_pass",
+        theme: "theme-night"
+      },
+      {
+        start: 136.65,
+        end: 138.3,
+        text: "Знаю как, моя мама",
+        widget: "angel",
+        theme: "theme-sky"
+      },
+      {
+        start: 138.3,
+        end: 139.8,
+        text: "Любовь несёт, моя мама",
+        widget: "love_ocean",
+        theme: "theme-rose"
+      },
+      {
+        start: 139.8,
         end: 141.75,
-        text: "Приду к тебе",
+        text: "Ночь пройдёт, моя мама (Приду к тебе)",
         widget: "shield",
         theme: "theme-warm"
       },
